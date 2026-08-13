@@ -1,0 +1,9 @@
+server:
+  address: 0.0.0.0
+
+spring:
+  devtools:
+    restart:
+      enabled: false
+  jpa:
+    show-sql: false
