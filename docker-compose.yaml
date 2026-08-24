@@ -4,7 +4,7 @@ services:
     build: .
     container_name: java_portfolio
     ports:
-      - "${HOST_PORT:-8082}:8080"
+      - "${HOST_PORT:-8084}:8080"
     env_file:
       - .env
     environment:
