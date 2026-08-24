@@ -18,11 +18,22 @@ services:
       - REDIS_PORT=${REDIS_PORT:-6379}
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    depends_on:
+      redis:
+        condition: service_started
     restart: always
     networks:
       - portfolio_network
 
-  # 2. Web Server (Nginx)
+  # 2. Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: java_redis
+    restart: always
+    networks:
+      - portfolio_network
+
+  # 3. Web Server (Nginx)
   nginx:
     image: nginx:alpine
     container_name: java_nginx
