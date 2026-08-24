@@ -23,7 +23,7 @@ class HealthControllerTest {
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("GET / - Should return API running status")
+    @DisplayName("GET / - Should return raw API running message directly")
     void testRootEndpoint() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
@@ -31,7 +31,7 @@ class HealthControllerTest {
     }
 
     @Test
-    @DisplayName("GET /health - Should return status UP and service info")
+    @DisplayName("GET /health - Should return raw health status object directly")
     void testHealthCheckEndpoint() throws Exception {
         mockMvc.perform(get("/health"))
                 .andExpect(status().isOk())

@@ -43,7 +43,7 @@ class AuthControllerTest {
     }
 
     @Test
-    @DisplayName("POST /login - Should return JWT token when credentials match database user")
+    @DisplayName("POST /login - Should return JWT token in data object when credentials match")
     void testLoginSuccess() throws Exception {
         User user = User.builder()
                 .email("admin@portfolio.com")
@@ -59,12 +59,14 @@ class AuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(authRequest)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token", notNullValue()))
-                .andExpect(jsonPath("$.email", is("admin@portfolio.com")));
+                .andExpect(jsonPath("$.meta.code", is(200)))
+                .andExpect(jsonPath("$.meta.status", is("success")))
+                .andExpect(jsonPath("$.data.token", notNullValue()))
+                .andExpect(jsonPath("$.data.email", is("admin@portfolio.com")));
     }
 
     @Test
-    @DisplayName("POST /login - Should return 401 Unauthorized when password is wrong")
+    @DisplayName("POST /login - Should return 401 Unauthorized error meta when password is wrong")
     void testLoginWrongPassword() throws Exception {
         User user = User.builder()
                 .email("admin@portfolio.com")
@@ -80,11 +82,13 @@ class AuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(authRequest)))
                 .andExpect(status().isUnauthorized())
-                .andExpect(content().string("Invalid email or password"));
+                .andExpect(jsonPath("$.meta.code", is(401)))
+                .andExpect(jsonPath("$.meta.status", is("error")))
+                .andExpect(jsonPath("$.meta.message", is("Invalid email or password")));
     }
 
     @Test
-    @DisplayName("POST /login - Should return 401 Unauthorized when user does not exist in DB")
+    @DisplayName("POST /login - Should return 401 Unauthorized error meta when user does not exist in DB")
     void testLoginUserNotFound() throws Exception {
         AuthRequest authRequest = new AuthRequest();
         authRequest.setEmail("nonexistent@portfolio.com");
@@ -94,6 +98,8 @@ class AuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(authRequest)))
                 .andExpect(status().isUnauthorized())
-                .andExpect(content().string("Invalid email or password"));
+                .andExpect(jsonPath("$.meta.code", is(401)))
+                .andExpect(jsonPath("$.meta.status", is("error")))
+                .andExpect(jsonPath("$.meta.message", is("Invalid email or password")));
     }
 }

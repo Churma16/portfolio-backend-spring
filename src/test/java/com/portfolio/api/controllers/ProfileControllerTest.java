@@ -52,7 +52,7 @@ class ProfileControllerTest {
     }
 
     @Test
-    @DisplayName("GET /profiles - Should return list of profiles from DB")
+    @DisplayName("GET /profiles - Should return list of profiles inside data array with meta count")
     void testGetAllProfiles() throws Exception {
         Profile profile = Profile.builder()
                 .user(sampleUser)
@@ -64,13 +64,16 @@ class ProfileControllerTest {
 
         mockMvc.perform(get("/profiles"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].name", is("John Doe")))
-                .andExpect(jsonPath("$[0].role", is("Full Stack Developer")));
+                .andExpect(jsonPath("$.meta.code", is(200)))
+                .andExpect(jsonPath("$.meta.status", is("success")))
+                .andExpect(jsonPath("$.meta.count", is(1)))
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].name", is("John Doe")))
+                .andExpect(jsonPath("$.data[0].role", is("Full Stack Developer")));
     }
 
     @Test
-    @DisplayName("GET /profiles/{id} - Should return profile from DB by profile ID")
+    @DisplayName("GET /profiles/{id} - Should return profile in data object when found")
     void testGetProfileByIdFound() throws Exception {
         Profile profile = Profile.builder()
                 .user(sampleUser)
@@ -81,12 +84,13 @@ class ProfileControllerTest {
 
         mockMvc.perform(get("/profiles/" + savedProfile.getId()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id", is(savedProfile.getId().intValue())))
-                .andExpect(jsonPath("$.name", is("John Doe")));
+                .andExpect(jsonPath("$.meta.code", is(200)))
+                .andExpect(jsonPath("$.data.id", is(savedProfile.getId().intValue())))
+                .andExpect(jsonPath("$.data.name", is("John Doe")));
     }
 
     @Test
-    @DisplayName("GET /profiles/{id} - Should return profile from DB by User ID fallback")
+    @DisplayName("GET /profiles/{id} - Should return profile by User ID fallback in data object")
     void testGetProfileByUserIdFallback() throws Exception {
         Profile profile = Profile.builder()
                 .user(sampleUser)
@@ -97,19 +101,22 @@ class ProfileControllerTest {
 
         mockMvc.perform(get("/profiles/" + sampleUser.getId()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name", is("Jane Developer")));
+                .andExpect(jsonPath("$.meta.code", is(200)))
+                .andExpect(jsonPath("$.data.name", is("Jane Developer")));
     }
 
     @Test
-    @DisplayName("GET /profiles/{id} - Should return 400 Bad Request when ID is not a number")
+    @DisplayName("GET /profiles/{id} - Should return 400 Bad Request meta when ID is not a number")
     void testGetProfileInvalidIdFormat() throws Exception {
         mockMvc.perform(get("/profiles/invalid-id"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.meta.code", is(400)))
+                .andExpect(jsonPath("$.meta.status", is("error")));
     }
 
     @Test
     @WithMockUser
-    @DisplayName("POST /profiles - Should save and return new profile when authenticated")
+    @DisplayName("POST /profiles - Should save and return new profile in data object")
     void testCreateProfileSuccess() throws Exception {
         Profile newProfile = Profile.builder()
                 .user(sampleUser)
@@ -122,8 +129,9 @@ class ProfileControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(newProfile)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id", notNullValue()))
-                .andExpect(jsonPath("$.name", is("New Member")));
+                .andExpect(jsonPath("$.meta.code", is(200)))
+                .andExpect(jsonPath("$.data.id", notNullValue()))
+                .andExpect(jsonPath("$.data.name", is("New Member")));
     }
 
     @Test
@@ -142,7 +150,7 @@ class ProfileControllerTest {
 
     @Test
     @WithMockUser
-    @DisplayName("PUT /profiles/{id} - Should update existing profile in DB when authenticated")
+    @DisplayName("PUT /profiles/{id} - Should update existing profile in DB and return data")
     void testUpdateProfileSuccess() throws Exception {
         Profile profile = Profile.builder()
                 .user(sampleUser)
@@ -161,13 +169,14 @@ class ProfileControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name", is("Updated Name")))
-                .andExpect(jsonPath("$.role", is("Senior Developer")));
+                .andExpect(jsonPath("$.meta.code", is(200)))
+                .andExpect(jsonPath("$.data.name", is("Updated Name")))
+                .andExpect(jsonPath("$.data.role", is("Senior Developer")));
     }
 
     @Test
     @WithMockUser
-    @DisplayName("DELETE /profiles/{id} - Should delete profile from DB when authenticated")
+    @DisplayName("DELETE /profiles/{id} - Should delete profile from DB")
     void testDeleteProfileSuccess() throws Exception {
         Profile profile = Profile.builder()
                 .user(sampleUser)

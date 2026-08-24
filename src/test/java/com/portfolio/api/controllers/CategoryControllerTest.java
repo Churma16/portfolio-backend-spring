@@ -39,7 +39,7 @@ class CategoryControllerTest {
     }
 
     @Test
-    @DisplayName("GET /categories - Should return all saved categories from DB")
+    @DisplayName("GET /categories - Should return all categories inside data array with meta count")
     void testGetAllCategories() throws Exception {
         Category category = Category.builder()
                 .name("Web Development")
@@ -50,13 +50,16 @@ class CategoryControllerTest {
 
         mockMvc.perform(get("/categories"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].name", is("Web Development")))
-                .andExpect(jsonPath("$[0].slug", is("web-development")));
+                .andExpect(jsonPath("$.meta.code", is(200)))
+                .andExpect(jsonPath("$.meta.status", is("success")))
+                .andExpect(jsonPath("$.meta.count", is(1)))
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].name", is("Web Development")))
+                .andExpect(jsonPath("$.data[0].slug", is("web-development")));
     }
 
     @Test
-    @DisplayName("GET /categories/{id} - Should return category from DB when found")
+    @DisplayName("GET /categories/{id} - Should return category in data object when found")
     void testGetCategoryByIdFound() throws Exception {
         Category category = Category.builder()
                 .name("Mobile Development")
@@ -66,24 +69,28 @@ class CategoryControllerTest {
 
         mockMvc.perform(get("/categories/" + savedCategory.getId()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id", is(savedCategory.getId().intValue())))
-                .andExpect(jsonPath("$.name", is("Mobile Development")));
+                .andExpect(jsonPath("$.meta.code", is(200)))
+                .andExpect(jsonPath("$.meta.status", is("success")))
+                .andExpect(jsonPath("$.data.id", is(savedCategory.getId().intValue())))
+                .andExpect(jsonPath("$.data.name", is("Mobile Development")));
     }
 
     @Test
-    @DisplayName("GET /categories/{id} - Should return 404 Not Found when category not in DB")
+    @DisplayName("GET /categories/{id} - Should return 404 Not Found error meta when category not in DB")
     void testGetCategoryByIdNotFound() throws Exception {
         mockMvc.perform(get("/categories/9999"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.meta.code", is(404)))
+                .andExpect(jsonPath("$.meta.status", is("error")))
+                .andExpect(jsonPath("$.meta.message", is("Category not found")));
     }
 
     @Test
     @WithMockUser
-    @DisplayName("POST /categories - Should save and return new category when authenticated")
+    @DisplayName("POST /categories - Should save category and auto-generate slug in response data")
     void testCreateCategorySuccess() throws Exception {
         Category categoryRequest = Category.builder()
                 .name("Cloud Architecture")
-                .slug("cloud-architecture")
                 .color("#0000FF")
                 .build();
 
@@ -91,18 +98,22 @@ class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(categoryRequest)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id", notNullValue()))
-                .andExpect(jsonPath("$.name", is("Cloud Architecture")));
+                .andExpect(jsonPath("$.meta.code", is(200)))
+                .andExpect(jsonPath("$.meta.status", is("success")))
+                .andExpect(jsonPath("$.data.id", notNullValue()))
+                .andExpect(jsonPath("$.data.name", is("Cloud Architecture")))
+                .andExpect(jsonPath("$.data.slug", is("cloud-architecture")));
 
         assertTrue(categoryRepository.findBySlug("cloud-architecture").isPresent());
     }
 
     @Test
     @WithMockUser
-    @DisplayName("POST /categories - Should auto-generate slug from name when omitted")
-    void testCreateCategoryAutoGeneratesSlug() throws Exception {
+    @DisplayName("POST /categories - Should honor custom slug in response data if provided")
+    void testCreateCategoryCustomSlug() throws Exception {
         Category categoryRequest = Category.builder()
-                .name("AI & Machine Learning!")
+                .name("Artificial Intelligence")
+                .slug("custom-ai-slug")
                 .color("#00FF88")
                 .build();
 
@@ -110,11 +121,11 @@ class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(categoryRequest)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id", notNullValue()))
-                .andExpect(jsonPath("$.name", is("AI & Machine Learning!")))
-                .andExpect(jsonPath("$.slug", is("ai-machine-learning")));
+                .andExpect(jsonPath("$.meta.code", is(200)))
+                .andExpect(jsonPath("$.data.name", is("Artificial Intelligence")))
+                .andExpect(jsonPath("$.data.slug", is("custom-ai-slug")));
 
-        assertTrue(categoryRepository.findBySlug("ai-machine-learning").isPresent());
+        assertTrue(categoryRepository.findBySlug("custom-ai-slug").isPresent());
     }
 
     @Test
@@ -122,7 +133,6 @@ class CategoryControllerTest {
     void testCreateCategoryUnauthenticated() throws Exception {
         Category categoryRequest = Category.builder()
                 .name("Unauthorized Category")
-                .slug("unauthorized")
                 .build();
 
         mockMvc.perform(post("/categories")
@@ -133,7 +143,7 @@ class CategoryControllerTest {
 
     @Test
     @WithMockUser
-    @DisplayName("PUT /categories/{id} - Should update existing category in DB when authenticated")
+    @DisplayName("PUT /categories/{id} - Should update existing category and return updated data")
     void testUpdateCategorySuccess() throws Exception {
         Category existingCategory = Category.builder()
                 .name("Old Category")
@@ -143,20 +153,20 @@ class CategoryControllerTest {
 
         Category updateRequest = Category.builder()
                 .name("Updated Category")
-                .slug("updated-category")
                 .build();
 
         mockMvc.perform(put("/categories/" + savedCategory.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name", is("Updated Category")))
-                .andExpect(jsonPath("$.slug", is("updated-category")));
+                .andExpect(jsonPath("$.meta.code", is(200)))
+                .andExpect(jsonPath("$.data.name", is("Updated Category")))
+                .andExpect(jsonPath("$.data.slug", is("updated-category")));
     }
 
     @Test
     @WithMockUser
-    @DisplayName("DELETE /categories/{id} - Should delete category from DB when authenticated")
+    @DisplayName("DELETE /categories/{id} - Should delete category from DB")
     void testDeleteCategorySuccess() throws Exception {
         Category category = Category.builder()
                 .name("Temporary Category")
