@@ -1,51 +1,40 @@
-version: "3.8"
-
 services:
   # 1. Java Spring Boot Application
-  java_api:
+  api:
     build: .
     container_name: java_portfolio
-    ports:
-      - "8082:8080" # Mapping to port 8082 to avoid conflict with Go (8080) or Express (4000)
+    env_file:
+      - .env
     environment:
       - SPRING_PROFILES_ACTIVE=prod
+      - PORT=8080
       - DB_HOST=${DB_HOST}
       - DB_PORT=${DB_PORT}
       - DB_NAME=${DB_NAME}
       - DB_USER=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
       - JWT_SECRET=${JWT_SECRET}
-      - PORT=${PORT}
-    depends_on:
-      postgres:
-        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: always
     networks:
       - portfolio_network
 
-  # 2. Local Database (Optional)
-  postgres:
-    image: postgres:15-alpine
-    container_name: java_postgres
-    environment:
-      - POSTGRES_USER=${DB_USER}
-      - POSTGRES_PASSWORD=${DB_PASSWORD}
-      - POSTGRES_DB=${DB_NAME}
+  # 2. Web Server (Nginx)
+  nginx:
+    image: nginx:alpine
+    container_name: java_nginx
+    restart: always
     ports:
-      - "5435:5432" # Mapping host port 5435 to avoid conflict with standard Postgres (5432)
+      - "8003:80"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    restart: always
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - api
     networks:
       - portfolio_network
-
-volumes:
-  postgres_data:
 
 networks:
   portfolio_network:
+    external: true
+    name: go-portfolio-api_portfolio_network
