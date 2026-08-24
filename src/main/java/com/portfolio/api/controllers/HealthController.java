@@ -19,9 +19,9 @@ public class HealthController {
     @GetMapping("/health")
     public ResponseEntity<Map<String, Object>> healthCheck() {
         return ResponseEntity.ok(Map.of(
-            "status", "UP",
-            "service", "java-portfolio-api",
-            "timestamp", System.currentTimeMillis()
+                "status", "UP",
+                "service", "java-portfolio-api",
+                "timestamp", System.currentTimeMillis()
         ));
     }
 }

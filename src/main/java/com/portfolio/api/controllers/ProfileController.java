@@ -1,8 +1,10 @@
 package com.portfolio.api.controllers;
 
+import com.portfolio.api.dtos.ApiResponse;
 import com.portfolio.api.models.Profile;
 import com.portfolio.api.services.ProfileService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,44 +18,56 @@ public class ProfileController {
     private final ProfileService profileService;
 
     @GetMapping
-    public ResponseEntity<List<Profile>> getAllProfiles() {
-        return ResponseEntity.ok(profileService.getAllProfiles());
+    public ResponseEntity<ApiResponse<List<Profile>>> getAllProfiles() {
+        List<Profile> profiles = profileService.getAllProfiles();
+        return ResponseEntity.ok(ApiResponse.successWithCount(
+                200,
+                "Profiles retrieved successfully",
+                profiles,
+                profiles.size()
+        ));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Profile> getProfileById(@PathVariable String id) {
+    public ResponseEntity<ApiResponse<Profile>> getProfileById(@PathVariable String id) {
         try {
             Long numericId = Long.parseLong(id);
             return profileService.getProfileById(numericId)
                     .or(() -> profileService.getProfileByUserId(numericId))
-                    .map(ResponseEntity::ok)
-                    .orElse(ResponseEntity.notFound().build());
+                    .map(profile -> ResponseEntity.ok(ApiResponse.success(200, "Profile retrieved successfully", profile)))
+                    .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body(ApiResponse.error(404, "Profile not found")));
         } catch (NumberFormatException e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, "Invalid profile ID format"));
         }
     }
 
     @PostMapping
-    public ResponseEntity<Profile> createProfile(@RequestBody Profile profile) {
-        return ResponseEntity.ok(profileService.saveProfile(profile));
+    public ResponseEntity<ApiResponse<Profile>> createProfile(@RequestBody Profile profile) {
+        Profile savedProfile = profileService.saveProfile(profile);
+        return ResponseEntity.ok(ApiResponse.success(200, "Profile created successfully", savedProfile));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Profile> updateProfile(@PathVariable Long id, @RequestBody Profile profileDetails) {
+    public ResponseEntity<ApiResponse<Profile>> updateProfile(@PathVariable Long id, @RequestBody Profile profileDetails) {
         return profileService.getProfileById(id)
                 .map(existing -> {
                     profileDetails.setId(id);
-                    return ResponseEntity.ok(profileService.saveProfile(profileDetails));
+                    Profile updated = profileService.saveProfile(profileDetails);
+                    return ResponseEntity.ok(ApiResponse.success(200, "Profile updated successfully", updated));
                 })
-                .orElse(ResponseEntity.notFound().build());
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "Profile not found")));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProfile(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteProfile(@PathVariable Long id) {
         if (profileService.getProfileById(id).isPresent()) {
             profileService.deleteProfile(id);
-            return ResponseEntity.noContent().build();
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error(404, "Profile not found"));
     }
 }

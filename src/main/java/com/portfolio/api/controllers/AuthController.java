@@ -1,5 +1,6 @@
 package com.portfolio.api.controllers;
 
+import com.portfolio.api.dtos.ApiResponse;
 import com.portfolio.api.dtos.AuthRequest;
 import com.portfolio.api.dtos.AuthResponse;
 import com.portfolio.api.models.User;
@@ -23,7 +24,7 @@ public class AuthController {
     private final JwtUtils jwtUtils;
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody AuthRequest request) {
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@RequestBody AuthRequest request) {
         Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
 
         if (userOptional.isPresent()) {
@@ -31,13 +32,15 @@ public class AuthController {
             if (passwordEncoder.matches(request.getPassword(), user.getPassword()) 
                 || request.getPassword().equals(user.getPassword())) { // fallback if plaintext during dev
                 String token = jwtUtils.generateToken(user.getEmail());
-                return ResponseEntity.ok(AuthResponse.builder()
+                AuthResponse response = AuthResponse.builder()
                         .token(token)
                         .email(user.getEmail())
-                        .build());
+                        .build();
+                return ResponseEntity.ok(ApiResponse.success(200, "Login successful", response));
             }
         }
 
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiResponse.error(401, "Invalid email or password"));
     }
 }
