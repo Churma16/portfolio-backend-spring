@@ -1,0 +1,11 @@
+# Changelog
+
+All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
+
+## 1.1.0 (2026-08-24)
+
+
+### Features
+
+* **controller:** standardize controller response wrappers with ApiResponse DTO ([c66ee2c](https://github.com/Churma16/portfolio-backend-spring/commit/c66ee2cfc12c52fc102db71ad8798a2bfc5f9714))
+* initial commit for java portfolio api ([57f722b](https://github.com/Churma16/portfolio-backend-spring/commit/57f722bc785a6a4ba6934ef1b638080a1f14c0df))
