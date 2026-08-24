@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.5](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.4...v1.1.5) (2026-08-24)
+
+
+### Bug Fixes
+
+* **model:** configure snake_case serialization and relation ID getters across models ([42b3d93](https://github.com/Churma16/portfolio-backend-spring/commit/42b3d933904e3a47505b5085c03703ef591348b6))
+
 ## [1.1.4](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.3...v1.1.4) (2026-08-24)
 
 ## [1.1.3](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.2...v1.1.3) (2026-08-24)
