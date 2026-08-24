@@ -52,17 +52,32 @@ spring:
 
 ### Running the Application
 
-Using Gradle Wrapper:
+#### Option 1: Using Gradle Wrapper (Local Development)
 
-```bash
+```powershell
 # Set JAVA_HOME (if necessary)
 $env:JAVA_HOME="C:\Program Files\Java\jdk-19"
 
 # Run Spring Boot server
-.\gradlew.bat bootRun
+.\run.ps1
+# or
+.\gradlew.bat bootRun --args='--spring.profiles.active=local'
 ```
 
 The API will be available at `http://localhost:8080/api`.
+
+#### Option 2: Using Docker Compose (Shared Network Ecosystem)
+
+Make sure the shared network and PostgreSQL database from `go-portfolio-api` are running:
+
+```powershell
+# Start Spring Boot API and Nginx reverse proxy
+docker compose up -d --build
+```
+
+- **Nginx Entrypoint**: `http://localhost:8003/api`
+- **Container Name**: `java_portfolio` & `java_nginx`
+- **Connected Network**: `go-portfolio-api_portfolio_network`
 
 ---
 
