@@ -1,8 +1,10 @@
 package com.portfolio.api.controllers;
 
+import com.portfolio.api.dtos.ApiResponse;
 import com.portfolio.api.models.TechStack;
 import com.portfolio.api.services.TechStackService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,38 +18,49 @@ public class TechStackController {
     private final TechStackService techStackService;
 
     @GetMapping
-    public ResponseEntity<List<TechStack>> getAllTechStacks() {
-        return ResponseEntity.ok(techStackService.getAllTechStacks());
+    public ResponseEntity<ApiResponse<List<TechStack>>> getAllTechStacks() {
+        List<TechStack> list = techStackService.getAllTechStacks();
+        return ResponseEntity.ok(ApiResponse.successWithCount(
+                200,
+                "Tech stacks retrieved successfully",
+                list,
+                list.size()
+        ));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TechStack> getTechStackById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<TechStack>> getTechStackById(@PathVariable Long id) {
         return techStackService.getTechStackById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .map(ts -> ResponseEntity.ok(ApiResponse.success(200, "Tech stack retrieved successfully", ts)))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "Tech stack not found")));
     }
 
     @PostMapping
-    public ResponseEntity<TechStack> createTechStack(@RequestBody TechStack techStack) {
-        return ResponseEntity.ok(techStackService.saveTechStack(techStack));
+    public ResponseEntity<ApiResponse<TechStack>> createTechStack(@RequestBody TechStack techStack) {
+        TechStack saved = techStackService.saveTechStack(techStack);
+        return ResponseEntity.ok(ApiResponse.success(200, "Tech stack created successfully", saved));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TechStack> updateTechStack(@PathVariable Long id, @RequestBody TechStack techStackDetails) {
+    public ResponseEntity<ApiResponse<TechStack>> updateTechStack(@PathVariable Long id, @RequestBody TechStack techStackDetails) {
         return techStackService.getTechStackById(id)
                 .map(existing -> {
                     techStackDetails.setId(id);
-                    return ResponseEntity.ok(techStackService.saveTechStack(techStackDetails));
+                    TechStack updated = techStackService.saveTechStack(techStackDetails);
+                    return ResponseEntity.ok(ApiResponse.success(200, "Tech stack updated successfully", updated));
                 })
-                .orElse(ResponseEntity.notFound().build());
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "Tech stack not found")));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTechStack(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteTechStack(@PathVariable Long id) {
         if (techStackService.getTechStackById(id).isPresent()) {
             techStackService.deleteTechStack(id);
-            return ResponseEntity.noContent().build();
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error(404, "Tech stack not found"));
     }
 }

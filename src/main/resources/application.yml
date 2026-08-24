@@ -6,6 +6,8 @@ server:
 spring:
   application:
     name: java-portfolio-api
+  jackson:
+    property-naming-strategy: SNAKE_CASE
   devtools:
     restart:
       enabled: true

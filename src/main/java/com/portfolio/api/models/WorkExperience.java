@@ -1,5 +1,6 @@
 package com.portfolio.api.models;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -59,6 +60,7 @@ public class WorkExperience {
         inverseJoinColumns = @JoinColumn(name = "tech_stack_id")
     )
     @Builder.Default
+    @JsonProperty("tech_stack")
     private Set<TechStack> techStacks = new HashSet<>();
 
     @ManyToMany(fetch = FetchType.LAZY)

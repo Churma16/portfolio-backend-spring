@@ -1,8 +1,10 @@
 package com.portfolio.api.controllers;
 
+import com.portfolio.api.dtos.ApiResponse;
 import com.portfolio.api.models.TechStackCategory;
 import com.portfolio.api.services.TechStackCategoryService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,38 +18,49 @@ public class TechStackCategoryController {
     private final TechStackCategoryService service;
 
     @GetMapping
-    public ResponseEntity<List<TechStackCategory>> getAllTechStackCategories() {
-        return ResponseEntity.ok(service.getAllTechStackCategories());
+    public ResponseEntity<ApiResponse<List<TechStackCategory>>> getAllTechStackCategories() {
+        List<TechStackCategory> list = service.getAllTechStackCategories();
+        return ResponseEntity.ok(ApiResponse.successWithCount(
+                200,
+                "Tech stack categories retrieved successfully",
+                list,
+                list.size()
+        ));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TechStackCategory> getTechStackCategoryById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<TechStackCategory>> getTechStackCategoryById(@PathVariable Long id) {
         return service.getTechStackCategoryById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .map(cat -> ResponseEntity.ok(ApiResponse.success(200, "Tech stack category retrieved successfully", cat)))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "Tech stack category not found")));
     }
 
     @PostMapping
-    public ResponseEntity<TechStackCategory> createTechStackCategory(@RequestBody TechStackCategory category) {
-        return ResponseEntity.ok(service.saveTechStackCategory(category));
+    public ResponseEntity<ApiResponse<TechStackCategory>> createTechStackCategory(@RequestBody TechStackCategory category) {
+        TechStackCategory saved = service.saveTechStackCategory(category);
+        return ResponseEntity.ok(ApiResponse.success(200, "Tech stack category created successfully", saved));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TechStackCategory> updateTechStackCategory(@PathVariable Long id, @RequestBody TechStackCategory categoryDetails) {
+    public ResponseEntity<ApiResponse<TechStackCategory>> updateTechStackCategory(@PathVariable Long id, @RequestBody TechStackCategory categoryDetails) {
         return service.getTechStackCategoryById(id)
                 .map(existing -> {
                     categoryDetails.setId(id);
-                    return ResponseEntity.ok(service.saveTechStackCategory(categoryDetails));
+                    TechStackCategory updated = service.saveTechStackCategory(categoryDetails);
+                    return ResponseEntity.ok(ApiResponse.success(200, "Tech stack category updated successfully", updated));
                 })
-                .orElse(ResponseEntity.notFound().build());
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "Tech stack category not found")));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTechStackCategory(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteTechStackCategory(@PathVariable Long id) {
         if (service.getTechStackCategoryById(id).isPresent()) {
             service.deleteTechStackCategory(id);
-            return ResponseEntity.noContent().build();
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error(404, "Tech stack category not found"));
     }
 }

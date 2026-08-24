@@ -1,8 +1,10 @@
 package com.portfolio.api.controllers;
 
+import com.portfolio.api.dtos.ApiResponse;
 import com.portfolio.api.models.WorkExperience;
 import com.portfolio.api.services.WorkExperienceService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,38 +18,49 @@ public class WorkExperienceController {
     private final WorkExperienceService service;
 
     @GetMapping
-    public ResponseEntity<List<WorkExperience>> getAllWorkExperiences() {
-        return ResponseEntity.ok(service.getAllWorkExperiences());
+    public ResponseEntity<ApiResponse<List<WorkExperience>>> getAllWorkExperiences() {
+        List<WorkExperience> list = service.getAllWorkExperiences();
+        return ResponseEntity.ok(ApiResponse.successWithCount(
+                200,
+                "Work experiences retrieved successfully",
+                list,
+                list.size()
+        ));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<WorkExperience> getWorkExperienceById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<WorkExperience>> getWorkExperienceById(@PathVariable Long id) {
         return service.getWorkExperienceById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .map(exp -> ResponseEntity.ok(ApiResponse.success(200, "Work experience retrieved successfully", exp)))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "Work experience not found")));
     }
 
     @PostMapping
-    public ResponseEntity<WorkExperience> createWorkExperience(@RequestBody WorkExperience workExperience) {
-        return ResponseEntity.ok(service.saveWorkExperience(workExperience));
+    public ResponseEntity<ApiResponse<WorkExperience>> createWorkExperience(@RequestBody WorkExperience workExperience) {
+        WorkExperience saved = service.saveWorkExperience(workExperience);
+        return ResponseEntity.ok(ApiResponse.success(200, "Work experience created successfully", saved));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<WorkExperience> updateWorkExperience(@PathVariable Long id, @RequestBody WorkExperience details) {
+    public ResponseEntity<ApiResponse<WorkExperience>> updateWorkExperience(@PathVariable Long id, @RequestBody WorkExperience details) {
         return service.getWorkExperienceById(id)
                 .map(existing -> {
                     details.setId(id);
-                    return ResponseEntity.ok(service.saveWorkExperience(details));
+                    WorkExperience updated = service.saveWorkExperience(details);
+                    return ResponseEntity.ok(ApiResponse.success(200, "Work experience updated successfully", updated));
                 })
-                .orElse(ResponseEntity.notFound().build());
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "Work experience not found")));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteWorkExperience(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteWorkExperience(@PathVariable Long id) {
         if (service.getWorkExperienceById(id).isPresent()) {
             service.deleteWorkExperience(id);
-            return ResponseEntity.noContent().build();
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error(404, "Work experience not found"));
     }
 }

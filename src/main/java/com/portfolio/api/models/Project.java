@@ -1,5 +1,6 @@
 package com.portfolio.api.models;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -53,6 +54,20 @@ public class Project {
     @JoinColumn(name = "category_id")
     private Category category;
 
+    @Transient
+    @JsonProperty("category_id")
+    public Long getCategoryId() {
+        return category != null ? category.getId() : null;
+    }
+
+    @Transient
+    @JsonProperty("category_id")
+    public void setCategoryId(Long categoryId) {
+        if (categoryId != null) {
+            this.category = Category.builder().id(categoryId).build();
+        }
+    }
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "project_tech_stacks",
@@ -60,6 +75,7 @@ public class Project {
         inverseJoinColumns = @JoinColumn(name = "tech_stack_id")
     )
     @Builder.Default
+    @JsonProperty("tech_stack")
     private Set<TechStack> techStacks = new HashSet<>();
 
     @ManyToMany(fetch = FetchType.LAZY)

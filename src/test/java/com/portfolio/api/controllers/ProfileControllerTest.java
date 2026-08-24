@@ -52,7 +52,7 @@ class ProfileControllerTest {
     }
 
     @Test
-    @DisplayName("GET /profiles - Should return list of profiles inside data array with meta count")
+    @DisplayName("GET /profiles - Should return single profile inside data object with snake_case keys")
     void testGetAllProfiles() throws Exception {
         Profile profile = Profile.builder()
                 .user(sampleUser)
@@ -66,10 +66,19 @@ class ProfileControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.meta.code", is(200)))
                 .andExpect(jsonPath("$.meta.status", is("success")))
-                .andExpect(jsonPath("$.meta.count", is(1)))
-                .andExpect(jsonPath("$.data", hasSize(1)))
-                .andExpect(jsonPath("$.data[0].name", is("John Doe")))
-                .andExpect(jsonPath("$.data[0].role", is("Full Stack Developer")));
+                .andExpect(jsonPath("$.data.name", is("John Doe")))
+                .andExpect(jsonPath("$.data.role", is("Full Stack Developer")))
+                .andExpect(jsonPath("$.data.is_hireable", is(true)))
+                .andExpect(jsonPath("$.data.user_id", is(sampleUser.getId().intValue())));
+    }
+
+    @Test
+    @DisplayName("GET /profiles - Should return 404 when no profile exists")
+    void testGetAllProfilesNotFound() throws Exception {
+        mockMvc.perform(get("/profiles"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.meta.code", is(404)))
+                .andExpect(jsonPath("$.meta.status", is("error")));
     }
 
     @Test

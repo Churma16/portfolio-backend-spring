@@ -1,5 +1,6 @@
 package com.portfolio.api.models;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -31,6 +32,20 @@ public class Tag {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "category_id")
     private Category category;
+
+    @Transient
+    @JsonProperty("category_id")
+    public Long getCategoryId() {
+        return category != null ? category.getId() : null;
+    }
+
+    @Transient
+    @JsonProperty("category_id")
+    public void setCategoryId(Long categoryId) {
+        if (categoryId != null) {
+            this.category = Category.builder().id(categoryId).build();
+        }
+    }
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

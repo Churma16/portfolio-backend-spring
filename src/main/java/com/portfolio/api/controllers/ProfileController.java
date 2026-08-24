@@ -18,13 +18,16 @@ public class ProfileController {
     private final ProfileService profileService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<Profile>>> getAllProfiles() {
+    public ResponseEntity<ApiResponse<Profile>> getAllProfiles() {
         List<Profile> profiles = profileService.getAllProfiles();
-        return ResponseEntity.ok(ApiResponse.successWithCount(
+        if (profiles.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.error(404, "Profile not found"));
+        }
+        return ResponseEntity.ok(ApiResponse.success(
                 200,
-                "Profiles retrieved successfully",
-                profiles,
-                profiles.size()
+                "Profile retrieved successfully",
+                profiles.get(0)
         ));
     }
 
