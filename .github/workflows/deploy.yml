@@ -33,7 +33,7 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          source: "Dockerfile,docker-compose.yaml,build/libs/*.jar,nginx/,.env"
+          source: "Dockerfile,docker-compose.yaml,build/libs/*.jar,.env"
           target: "/root/java-portfolio-api"
           strip_components: 0
 
