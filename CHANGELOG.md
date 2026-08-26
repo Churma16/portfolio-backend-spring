@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.6](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.5...v1.1.6) (2026-08-26)
+
+
+### Bug Fixes
+
+* **health:** implement ping check for redis health and processing time calculation ([7d6ca6a](https://github.com/Churma16/portfolio-backend-spring/commit/7d6ca6a711e35acca88409b9b5eac712ccb56e64))
+* **health:** update health check endpoint payload structure to include redis status ([e054ed2](https://github.com/Churma16/portfolio-backend-spring/commit/e054ed2fb7b6125acf79117f1ca60658958fb34f))
+
 ## [1.1.5](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.4...v1.1.5) (2026-08-24)
 
 
