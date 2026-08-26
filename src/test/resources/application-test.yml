@@ -3,6 +3,10 @@ server:
     context-path: /api
 
 spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisReactiveAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
   jackson:
     property-naming-strategy: SNAKE_CASE
   datasource:
@@ -15,6 +19,10 @@ spring:
     hibernate:
       ddl-auto: create-drop
     show-sql: true
+  data:
+    redis:
+      repositories:
+        enabled: false
 
 jwt:
   secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
