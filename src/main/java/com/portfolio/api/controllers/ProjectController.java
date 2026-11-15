@@ -54,8 +54,43 @@ public class ProjectController {
     public ResponseEntity<ApiResponse<Project>> updateProject(@PathVariable Long id, @RequestBody Project projectDetails) {
         return projectService.getProjectById(id)
                 .map(existingProject -> {
-                    projectDetails.setId(id);
-                    Project updated = projectService.saveProject(projectDetails);
+                    if (projectDetails.getTitle() != null) {
+                        existingProject.setTitle(projectDetails.getTitle());
+                    }
+                    if (projectDetails.getSlug() != null) {
+                        existingProject.setSlug(projectDetails.getSlug());
+                    }
+                    if (projectDetails.getThumbnail() != null) {
+                        existingProject.setThumbnail(projectDetails.getThumbnail());
+                    }
+                    if (projectDetails.getContent() != null) {
+                        existingProject.setContent(projectDetails.getContent());
+                    }
+                    if (projectDetails.getDemoUrl() != null) {
+                        existingProject.setDemoUrl(projectDetails.getDemoUrl());
+                    }
+                    if (projectDetails.getRepoUrl() != null) {
+                        existingProject.setRepoUrl(projectDetails.getRepoUrl());
+                    }
+                    if (projectDetails.getIsFeatured() != null) {
+                        existingProject.setIsFeatured(projectDetails.getIsFeatured());
+                    }
+                    if (projectDetails.getPublishedAt() != null) {
+                        existingProject.setPublishedAt(projectDetails.getPublishedAt());
+                    }
+                    if (projectDetails.getColumnOrder() != null) {
+                        existingProject.setColumnOrder(projectDetails.getColumnOrder());
+                    }
+                    if (projectDetails.getCategory() != null) {
+                        existingProject.setCategory(projectDetails.getCategory());
+                    }
+                    if (projectDetails.getTechStacks() != null && !projectDetails.getTechStacks().isEmpty()) {
+                        existingProject.setTechStacks(projectDetails.getTechStacks());
+                    }
+                    if (projectDetails.getTags() != null && !projectDetails.getTags().isEmpty()) {
+                        existingProject.setTags(projectDetails.getTags());
+                    }
+                    Project updated = projectService.saveProject(existingProject);
                     return ResponseEntity.ok(ApiResponse.success(200, "Project updated successfully", updated));
                 })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)

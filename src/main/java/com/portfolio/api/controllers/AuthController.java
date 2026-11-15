@@ -25,18 +25,19 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthResponse>> login(@RequestBody AuthRequest request) {
-        Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
+        if (request != null && request.getEmail() != null && request.getPassword() != null) {
+            Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
 
-        if (userOptional.isPresent()) {
-            User user = userOptional.get();
-            if (passwordEncoder.matches(request.getPassword(), user.getPassword()) 
-                || request.getPassword().equals(user.getPassword())) { // fallback if plaintext during dev
-                String token = jwtUtils.generateToken(user.getEmail());
-                AuthResponse response = AuthResponse.builder()
-                        .token(token)
-                        .email(user.getEmail())
-                        .build();
-                return ResponseEntity.ok(ApiResponse.success(200, "Login successful", response));
+            if (userOptional.isPresent()) {
+                User user = userOptional.get();
+                if (user.getPassword() != null && passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+                    String token = jwtUtils.generateToken(user.getEmail());
+                    AuthResponse response = AuthResponse.builder()
+                            .token(token)
+                            .email(user.getEmail())
+                            .build();
+                    return ResponseEntity.ok(ApiResponse.success(200, "Login successful", response));
+                }
             }
         }
 
