@@ -102,4 +102,19 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.meta.status", is("error")))
                 .andExpect(jsonPath("$.meta.message", is("Invalid email or password")));
     }
+
+    @Test
+    @DisplayName("POST /login - Should return 401 Unauthorized when password is null without throwing 500")
+    void testLoginNullPassword() throws Exception {
+        AuthRequest authRequest = new AuthRequest();
+        authRequest.setEmail("admin@portfolio.com");
+        authRequest.setPassword(null);
+
+        mockMvc.perform(post("/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(authRequest)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.meta.code", is(401)))
+                .andExpect(jsonPath("$.meta.status", is("error")));
+    }
 }
