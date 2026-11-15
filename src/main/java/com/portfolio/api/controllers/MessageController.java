@@ -30,7 +30,7 @@ public class MessageController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<Message>> createMessage(@RequestBody Message message) {
+    public ResponseEntity<ApiResponse<Message>> createMessage(@Valid @RequestBody Message message) {
         Message saved = service.saveMessage(message);
         return ResponseEntity.ok(ApiResponse.success(200, "Message sent successfully", saved));
     }
