@@ -56,8 +56,43 @@ public class ProfileController {
     public ResponseEntity<ApiResponse<Profile>> updateProfile(@PathVariable Long id, @RequestBody Profile profileDetails) {
         return profileService.getProfileById(id)
                 .map(existing -> {
-                    profileDetails.setId(id);
-                    Profile updated = profileService.saveProfile(profileDetails);
+                    if (profileDetails.getName() != null) {
+                        existing.setName(profileDetails.getName());
+                    }
+                    if (profileDetails.getHeadline() != null) {
+                        existing.setHeadline(profileDetails.getHeadline());
+                    }
+                    if (profileDetails.getRole() != null) {
+                        existing.setRole(profileDetails.getRole());
+                    }
+                    if (profileDetails.getBioShort() != null) {
+                        existing.setBioShort(profileDetails.getBioShort());
+                    }
+                    if (profileDetails.getBioLong() != null) {
+                        existing.setBioLong(profileDetails.getBioLong());
+                    }
+                    if (profileDetails.getLocation() != null) {
+                        existing.setLocation(profileDetails.getLocation());
+                    }
+                    if (profileDetails.getIsHireable() != null) {
+                        existing.setIsHireable(profileDetails.getIsHireable());
+                    }
+                    if (profileDetails.getAvatar() != null) {
+                        existing.setAvatar(profileDetails.getAvatar());
+                    }
+                    if (profileDetails.getCvFiles() != null) {
+                        existing.setCvFiles(profileDetails.getCvFiles());
+                    }
+                    if (profileDetails.getHeroImageCodes() != null) {
+                        existing.setHeroImageCodes(profileDetails.getHeroImageCodes());
+                    }
+                    if (profileDetails.getSocials() != null) {
+                        existing.setSocials(profileDetails.getSocials());
+                    }
+                    if (profileDetails.getUser() != null) {
+                        existing.setUser(profileDetails.getUser());
+                    }
+                    Profile updated = profileService.saveProfile(existing);
                     return ResponseEntity.ok(ApiResponse.success(200, "Profile updated successfully", updated));
                 })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)

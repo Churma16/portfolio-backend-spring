@@ -46,8 +46,40 @@ public class WorkExperienceController {
     public ResponseEntity<ApiResponse<WorkExperience>> updateWorkExperience(@PathVariable Long id, @RequestBody WorkExperience details) {
         return service.getWorkExperienceById(id)
                 .map(existing -> {
-                    details.setId(id);
-                    WorkExperience updated = service.saveWorkExperience(details);
+                    if (details.getCompany() != null) {
+                        existing.setCompany(details.getCompany());
+                    }
+                    if (details.getPosition() != null) {
+                        existing.setPosition(details.getPosition());
+                    }
+                    if (details.getLocation() != null) {
+                        existing.setLocation(details.getLocation());
+                    }
+                    if (details.getStartDate() != null) {
+                        existing.setStartDate(details.getStartDate());
+                    }
+                    if (details.getEndDate() != null) {
+                        existing.setEndDate(details.getEndDate());
+                    }
+                    if (details.getIsCurrent() != null) {
+                        existing.setIsCurrent(details.getIsCurrent());
+                    }
+                    if (details.getDescription() != null) {
+                        existing.setDescription(details.getDescription());
+                    }
+                    if (details.getColumnOrder() != null) {
+                        existing.setColumnOrder(details.getColumnOrder());
+                    }
+                    if (details.getAchievements() != null) {
+                        existing.setAchievements(details.getAchievements());
+                    }
+                    if (details.getTechStacks() != null && !details.getTechStacks().isEmpty()) {
+                        existing.setTechStacks(details.getTechStacks());
+                    }
+                    if (details.getTags() != null && !details.getTags().isEmpty()) {
+                        existing.setTags(details.getTags());
+                    }
+                    WorkExperience updated = service.saveWorkExperience(existing);
                     return ResponseEntity.ok(ApiResponse.success(200, "Work experience updated successfully", updated));
                 })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
