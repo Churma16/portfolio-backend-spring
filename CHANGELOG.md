@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.8](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.7...v1.1.8) (2026-11-15)
+
+### Bug Fixes
+
+* **p0:** prevent relationship wipes on PUT, null login NPE, and validation crashes (Phase 1 Triage) ([#2](https://github.com/Churma16/portfolio-backend-spring/issues/2)) ([b0e411b](https://github.com/Churma16/portfolio-backend-spring/commit/b0e411bcfba372e1e7d83b12f8e79a629ee2f8c7)), references [#1](https://github.com/Churma16/portfolio-backend-spring/issues/1)
+
 ## [1.1.7](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.6...v1.1.7) (2026-10-05)
 
 ## [1.1.6](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.5...v1.1.6) (2026-08-26)
