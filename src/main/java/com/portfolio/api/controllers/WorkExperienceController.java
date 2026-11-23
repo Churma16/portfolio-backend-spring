@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/work-experiences")
@@ -94,5 +95,24 @@ public class WorkExperienceController {
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.error(404, "Work experience not found"));
+    }
+
+    @PostMapping("/{id}/reorder")
+    public ResponseEntity<ApiResponse<Void>> reorderWorkExperience(@PathVariable Long id, @RequestBody(required = false) Map<String, String> payload) {
+        if (payload == null || !payload.containsKey("direction") || payload.get("direction") == null || payload.get("direction").isBlank()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, "Direction is required"));
+        }
+        String direction = payload.get("direction");
+        if (!"up".equalsIgnoreCase(direction) && !"down".equalsIgnoreCase(direction)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, "Invalid direction. Must be 'up' or 'down'"));
+        }
+        if (service.getWorkExperienceById(id).isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.error(404, "Work experience not found"));
+        }
+        service.reorderWorkExperience(id, direction);
+        return ResponseEntity.ok(ApiResponse.success(200, "Work experience reordered successfully", null));
     }
 }
