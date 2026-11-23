@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.0](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.10...v1.2.0) (2026-11-23)
+
+### Features
+
+* **cache:** add admin cache flush controller, tests and configure redis db 4 isolation ([#8](https://github.com/Churma16/portfolio-backend-spring/issues/8)) ([4078ea5](https://github.com/Churma16/portfolio-backend-spring/commit/4078ea5834fe2d2fce1ef5abdba3d17583504076))
+
 ## [1.1.10](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.9...v1.1.10) (2026-11-23)
 
 ## [1.1.9](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.8...v1.1.9) (2026-11-23)
