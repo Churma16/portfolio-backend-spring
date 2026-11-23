@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.9](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.8...v1.1.9) (2026-11-23)
+
 ## [1.1.8](https://github.com/Churma16/portfolio-backend-spring/compare/v1.1.7...v1.1.8) (2026-11-15)
 
 ### Bug Fixes
