@@ -18,6 +18,7 @@ import java.util.Map;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -153,5 +154,40 @@ class WorkExperienceControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of("direction", "up"))))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("GET /work-experiences - Should format startDate and endDate as 'MMM yyyy'")
+    void testDateFormatting() throws Exception {
+        workExperienceRepository.save(WorkExperience.builder()
+                .company("Format Test Corp")
+                .position("Lead Architect")
+                .startDate("2023-08-01")
+                .endDate("2024-05-15")
+                .columnOrder(1)
+                .build());
+
+        mockMvc.perform(get("/work-experiences"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].start_date", is("Aug 2023")))
+                .andExpect(jsonPath("$.data[0].end_date", is("May 2024")));
+    }
+
+    @Test
+    @DisplayName("GET /work-experiences - Should handle null endDate for current positions")
+    void testNullEndDateFormatting() throws Exception {
+        workExperienceRepository.save(WorkExperience.builder()
+                .company("Current Job Inc")
+                .position("Principal Engineer")
+                .startDate("2022-01-10")
+                .endDate(null)
+                .isCurrent(true)
+                .columnOrder(1)
+                .build());
+
+        mockMvc.perform(get("/work-experiences"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].start_date", is("Jan 2022")))
+                .andExpect(jsonPath("$.data[0].end_date", nullValue()));
     }
 }

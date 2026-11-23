@@ -1,6 +1,8 @@
 package com.portfolio.api.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.portfolio.api.utils.MonthYearDateSerializer;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -33,9 +35,11 @@ public class WorkExperience {
 
     private String location;
 
+    @JsonSerialize(using = MonthYearDateSerializer.class)
     @Column(name = "start_date")
     private String startDate;
 
+    @JsonSerialize(using = MonthYearDateSerializer.class)
     @Column(name = "end_date")
     private String endDate;
 
