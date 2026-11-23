@@ -12,4 +12,6 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     Optional<Project> findBySlug(String slug);
     boolean existsBySlug(String slug);
     List<Project> findAllByOrderByColumnOrderAsc();
+    Optional<Project> findFirstByColumnOrderLessThanOrderByColumnOrderDesc(Integer columnOrder);
+    Optional<Project> findFirstByColumnOrderGreaterThanOrderByColumnOrderAsc(Integer columnOrder);
 }

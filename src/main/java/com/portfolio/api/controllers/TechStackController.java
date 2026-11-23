@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/tech-stacks")
@@ -62,5 +63,24 @@ public class TechStackController {
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.error(404, "Tech stack not found"));
+    }
+
+    @PostMapping("/{id}/reorder")
+    public ResponseEntity<ApiResponse<Void>> reorderTechStack(@PathVariable Long id, @RequestBody(required = false) Map<String, String> payload) {
+        if (payload == null || !payload.containsKey("direction") || payload.get("direction") == null || payload.get("direction").isBlank()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, "Direction is required"));
+        }
+        String direction = payload.get("direction");
+        if (!"up".equalsIgnoreCase(direction) && !"down".equalsIgnoreCase(direction)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, "Invalid direction. Must be 'up' or 'down'"));
+        }
+        if (techStackService.getTechStackById(id).isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.error(404, "Tech stack not found"));
+        }
+        techStackService.reorderTechStack(id, direction);
+        return ResponseEntity.ok(ApiResponse.success(200, "Tech stack reordered successfully", null));
     }
 }

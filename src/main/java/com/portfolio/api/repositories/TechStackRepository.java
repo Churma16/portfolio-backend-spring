@@ -12,4 +12,6 @@ public interface TechStackRepository extends JpaRepository<TechStack, Long> {
     Optional<TechStack> findBySlug(String slug);
     boolean existsBySlug(String slug);
     List<TechStack> findAllByOrderByColumnOrderAsc();
+    Optional<TechStack> findFirstByColumnOrderLessThanOrderByColumnOrderDesc(Integer columnOrder);
+    Optional<TechStack> findFirstByColumnOrderGreaterThanOrderByColumnOrderAsc(Integer columnOrder);
 }
