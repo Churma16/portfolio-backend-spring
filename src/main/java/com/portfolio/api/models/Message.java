@@ -1,5 +1,6 @@
 package com.portfolio.api.models;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -38,6 +39,10 @@ public class Message {
     @Column(name = "is_read")
     @Builder.Default
     private Boolean isRead = false;
+
+    @Transient
+    @JsonProperty("gotcha")
+    private String gotcha;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

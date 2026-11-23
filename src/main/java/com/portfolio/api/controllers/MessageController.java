@@ -3,6 +3,8 @@ package com.portfolio.api.controllers;
 import com.portfolio.api.dtos.ApiResponse;
 import com.portfolio.api.models.Message;
 import com.portfolio.api.services.MessageService;
+import com.portfolio.api.services.RateLimiterService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,7 @@ import java.util.List;
 public class MessageController {
 
     private final MessageService service;
+    private final RateLimiterService rateLimiterService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<Message>>> getAllMessages() {
@@ -30,7 +33,19 @@ public class MessageController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<Message>> createMessage(@Valid @RequestBody Message message) {
+    public ResponseEntity<ApiResponse<Message>> createMessage(
+            @Valid @RequestBody Message message,
+            HttpServletRequest request) {
+        String clientIp = extractClientIp(request);
+        if (!rateLimiterService.tryAcquire(clientIp)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body(ApiResponse.error(429, "Too many requests. Please try again later."));
+        }
+
+        if (message.getGotcha() != null && !message.getGotcha().trim().isEmpty()) {
+            return ResponseEntity.ok(ApiResponse.success(200, "Message sent successfully", message));
+        }
+
         Message saved = service.saveMessage(message);
         return ResponseEntity.ok(ApiResponse.success(200, "Message sent successfully", saved));
     }
@@ -43,5 +58,16 @@ public class MessageController {
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.error(404, "Message not found"));
+    }
+
+    private String extractClientIp(HttpServletRequest request) {
+        if (request == null) {
+            return "127.0.0.1";
+        }
+        String xForwardedFor = request.getHeader("X-Forwarded-For");
+        if (xForwardedFor != null && !xForwardedFor.isBlank()) {
+            return xForwardedFor.split(",")[0].trim();
+        }
+        return request.getRemoteAddr() != null ? request.getRemoteAddr() : "127.0.0.1";
     }
 }
