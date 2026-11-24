@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.4.0](https://github.com/Churma16/portfolio-backend-spring/compare/v1.3.0...v1.4.0) (2026-11-24)
+
+### Features
+
+* implement non-blocking HTTP telemetry interceptor and contact event dispatching ([#10](https://github.com/Churma16/portfolio-backend-spring/issues/10)) ([c327ec5](https://github.com/Churma16/portfolio-backend-spring/commit/c327ec5dca70b5b93428757e328d1d270b00d95a))
+
 ## [1.3.0](https://github.com/Churma16/portfolio-backend-spring/compare/v1.2.0...v1.3.0) (2026-11-24)
 
 ### Features
