@@ -4,6 +4,7 @@ import com.portfolio.api.dtos.ApiResponse;
 import com.portfolio.api.models.Message;
 import com.portfolio.api.services.MessageService;
 import com.portfolio.api.services.RateLimiterService;
+import com.portfolio.api.services.TelemetryService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ public class MessageController {
 
     private final MessageService service;
     private final RateLimiterService rateLimiterService;
+    private final TelemetryService telemetryService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<Message>>> getAllMessages() {
@@ -43,10 +45,16 @@ public class MessageController {
         }
 
         if (message.getGotcha() != null && !message.getGotcha().trim().isEmpty()) {
+            if (telemetryService != null) {
+                telemetryService.sendSpamBlocked("honeypot");
+            }
             return ResponseEntity.ok(ApiResponse.success(200, "Message sent successfully", message));
         }
 
         Message saved = service.saveMessage(message);
+        if (telemetryService != null) {
+            telemetryService.sendContactSubmit();
+        }
         return ResponseEntity.ok(ApiResponse.success(200, "Message sent successfully", saved));
     }
 
