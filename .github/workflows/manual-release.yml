@@ -67,7 +67,8 @@ jobs:
         id: title_resolver
         env:
           INPUT_TITLE: ${{ inputs.release_title }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          RELEASE_TITLE_API_KEY: ${{ secrets.RELEASE_TITLE_API_KEY }}
+          RELEASE_TITLE_BASE_URL: ${{ vars.RELEASE_TITLE_BASE_URL }}
           RELEASE_TITLE_MODEL: ${{ vars.RELEASE_TITLE_MODEL || 'meta-llama/llama-3.3-70b-instruct:free' }}
         run: |
           if [ -n "$INPUT_TITLE" ]; then
@@ -75,8 +76,8 @@ jobs:
             echo "final_title=$INPUT_TITLE" >> "$GITHUB_OUTPUT"
           else
             echo "[info] Release title is empty. Invoking LLM title synthesis (fail-closed)..."
-            if [ -z "$OPENROUTER_API_KEY" ]; then
-              echo "[info] No OPENROUTER_API_KEY secret configured. Falling back to default title."
+            if [ -z "$RELEASE_TITLE_API_KEY" ]; then
+              echo "[info] No RELEASE_TITLE_API_KEY secret configured. Falling back to default title."
               echo "final_title=Portfolio Backend Spring Release" >> "$GITHUB_OUTPUT"
             else
               AI_TITLE=$(node .github/scripts/generate-release-title.mjs)
